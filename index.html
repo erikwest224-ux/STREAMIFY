@@ -1482,6 +1482,26 @@ header .live::before,.card h3 .live::before,.live::before{display:none!important
   background-size:38% 100%,100% 100%;background-position:-60% 0,0 0;animation:sfrun2 2.8s var(--ease) infinite}
 @keyframes sfrun2{to{background-position:160% 0,0 0}}
 </style>
+<style id="pay-css">body.prem #sf-pay{display:none!important}</style>
+<script>(function(){
+var PAYPAL_URL="";   /* z. B. https://www.paypal.me/DEINNAME/3.99EUR */
+var REVOLUT_URL="";  /* z. B. https://revolut.me/DEINNAME */
+function init(){var n=0,p=document.getElementById("pay-paypal"),r=document.getElementById("pay-revolut"),x=document.getElementById("pay-none"),b=document.getElementById("buy-btn"),o=document.getElementById("buy-opts"),ok1=/^https:\/\//.test(PAYPAL_URL),ok2=/^https:\/\//.test(REVOLUT_URL);
+if(p&&ok1){p.href=PAYPAL_URL;p.style.display="";n++}
+if(r&&ok2){r.href=REVOLUT_URL;r.style.display="";n++}
+if(x)x.style.display=n?"none":"";
+if(b)b.onclick=function(){if(n===1){window.open(ok1?PAYPAL_URL:REVOLUT_URL,"_blank","noopener,noreferrer");return}if(o)o.style.display=(o.style.display==="none")?"":"none"}}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script>
+<style id="perf-patch">
+*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.perf-hidden *,html.perf-hidden *::before,html.perf-hidden *::after{animation-play-state:paused!important}
+html::before{animation:patdrift 60s linear infinite!important}
+body::after{animation:bgdrift 40s linear infinite!important}
+</style>
+<script>(function(){var d=document.documentElement;function f(){d.classList.toggle("perf-hidden",document.hidden)}document.addEventListener("visibilitychange",f);f();
+function io(){if(!("IntersectionObserver" in window))return;var o=new IntersectionObserver(function(es){es.forEach(function(e){var t=e.target;if(t.tagName==="IFRAME"){t.style.visibility=e.isIntersecting?"":"hidden";if(!e.isIntersecting){t.dataset.pz="1"}}})},{rootMargin:"100px"});
+function scan(){document.querySelectorAll("iframe").forEach(function(i){if(!i.dataset.pobs){i.dataset.pobs="1";o.observe(i)}})}scan();setInterval(scan,3000)}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",io);else io()})();</script>
 </head>
 <body>
 <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gt"><div class="gwrap">
@@ -2461,7 +2481,7 @@ try{parent.postMessage({sf:"sp-ready"},"*")}catch(e){}
 </section>
 
 <section class="view" id="preise">
-  <div class="card pc pfree"><div class="ic">🔓</div><div><h3>Free oder Pro</h3><p class="mut">Free bietet eine feste Auswahl an Funktionen. Pro schaltet alles frei, auch alle Cam-Overlays und den Live-Score. Pro vergeben die Owner.</p></div></div>
+  <div class="card pc pfree"><div class="ic">🔓</div><div><h3>Free oder Pro</h3><p class="mut">Free bietet eine feste Auswahl an Funktionen. Pro schaltet alles frei, auch alle Cam-Overlays und den Live-Score. Pro kostet 3,99 € pro Monat. Pro Lifetime vergeben die Admins nur an ausgewählte Personen.</p></div></div>
 
   <div class="pgrid">
     <div class="card pcard">
@@ -2479,8 +2499,8 @@ try{parent.postMessage({sf:"sp-ready"},"*")}catch(e){}
 
     <div class="card pcard pop">
       <div class="pribbon">Empfohlen</div>
-      <div class="phead"><div class="pico">💎</div><div><h3>Premium</h3><p class="tag">Alle Overlays &amp; Live-Score</p></div><span class="chip" id="chip-prem">Vorerst kostenlos</span></div>
-      <div class="pbox"><div class="price">0 € <small>aktuell</small></div><span class="pnote">Statt <s>3,99 € / Monat</s></span></div>
+      <div class="phead"><div class="pico">💎</div><div><h3>Premium</h3><p class="tag">Alle Overlays &amp; Live-Score</p></div><span class="chip" id="chip-prem">Nicht gebucht</span></div>
+      <div class="pbox"><div class="price">3,99 € <small>/ Monat</small></div><span class="pnote">Pro Lifetime nur auf Einladung der Admins</span></div>
       <ul>
         <li class="plus">Alles aus Free</li>
         <li class="plus">Alle Cam-Overlays <em>inkl. Frost &amp; Wave</em></li>
@@ -2491,13 +2511,27 @@ try{parent.postMessage({sf:"sp-ready"},"*")}catch(e){}
         <li class="plus">Discord-Bot &amp; Stream Deck</li>
         <li class="plus">Streamify mitgestalten <em>Wunsch-Features</em></li>
       </ul>
-      <button class="btn" id="prem-btn" disabled>Pro vergibt ein Owner</button>
-      <div id="sf-licbox" style="margin-top:14px">
+      <button class="btn" id="prem-btn" disabled style="display:none">Pro freischalten</button>
+      <div id="sf-pay" style="margin-top:12px">
+        <button class="btn" id="buy-btn" type="button" style="width:100%">Pro kaufen · 3,99 € / Monat</button>
+        <div id="buy-opts" style="display:none;margin-top:10px">
+          <p class="mut" style="margin:0 0 8px;font-size:13px">Wähle eine Zahlungsmethode. Du wirst weitergeleitet. Schreibe deinen Twitch-Namen in die Zahlungsnachricht.</p>
+          <div class="row" style="gap:8px;flex-wrap:wrap">
+            <a class="btn" id="pay-paypal" target="_blank" rel="noopener noreferrer" style="flex:1;text-align:center;text-decoration:none;display:none">Mit PayPal zahlen</a>
+            <a class="btn" id="pay-revolut" target="_blank" rel="noopener noreferrer" style="flex:1;text-align:center;text-decoration:none;display:none">Mit Revolut zahlen</a>
+          </div>
+          <p class="mut" id="pay-none" style="margin:8px 0 0;font-size:12px">Zahlungslinks werden gerade eingerichtet.</p>
+        </div>
+        <p class="mut" style="margin:8px 0 0;font-size:12px">Nach der Zahlung schalten die Admins dein Konto manuell frei. Melde dich dafür über <a class="sfx-inline" href="#feedback">Feedback</a>.</p>
+      </div>
+      <details style="margin-top:14px"><summary class="mut" style="cursor:pointer;font-size:13px">Ich habe einen Code</summary>
+      <div id="sf-licbox" style="margin-top:10px">
         <label for="sf-liccode" style="margin-top:0">Lizenzcode</label>
         <input id="sf-liccode" placeholder="SFPRO.…" autocomplete="off" spellcheck="false">
         <button class="btn ghost" id="sf-licbtn" style="margin-top:8px;width:100%">Code einlösen</button>
         <p class="mut" id="sf-licmsg" style="font-size:12px;margin:8px 0 0"></p>
       </div>
+      </details>
     </div>
   </div>
 
@@ -2509,14 +2543,14 @@ try{parent.postMessage({sf:"sp-ready"},"*")}catch(e){}
     </table></div>
   </details>
 
-  <p class="mut pfoot">Bezahlung ist noch nicht aktiv. Wir sagen rechtzeitig Bescheid, bevor sich daran etwas ändert.</p>
+  <p class="mut pfoot">Free ist kostenlos. Pro kostet 3,99 € pro Monat. Pro Lifetime gibt es nur für ausgewählte Personen und die Admins.</p>
 
   <div class="card" style="margin-top:16px">
-    <h3>Was passiert nach der Startphase?</h3>
+    <h3>So funktioniert Pro</h3>
     <ul class="sfx-list">
-      <li>Free bleibt kostenlos. Premium-Funktionen werden danach kostenpflichtig.</li>
-      <li>Vorher gibt es eine Ankündigung im Dashboard und auf dieser Seite.</li>
-      <li>Es startet kein Abo automatisch. Ohne aktive Buchung wird nichts abgebucht.</li>
+      <li>Alle neuen Nutzer starten im Free-Plan, der kostenlos bleibt.</li>
+      <li>Pro kostet 3,99 € pro Monat und wird nach der Zahlung von den Admins freigeschaltet.</li>
+      <li>Es startet kein Abo automatisch. Du zahlst nur, wenn du selbst bezahlst.</li>
       <li>Deine Einstellungen und Overlays bleiben erhalten, auch ohne Premium.</li>
     </ul>
     <p class="mut" style="margin-bottom:0"><a class="sfx-inline" href="#agb">Nutzungsbedingungen</a></p>
@@ -2602,7 +2636,7 @@ try{parent.postMessage({sf:"sp-ready"},"*")}catch(e){}
         </details>
         <details>
           <summary>Bleibt Streamify kostenlos?</summary>
-          <div class="a"><p>Free bleibt kostenlos. Premium ist aktuell ebenfalls frei und wird nach der Startphase kostenpflichtig. Vorher gibt es eine Ankündigung, und es wird nichts automatisch abgebucht.</p></div>
+          <div class="a"><p>Free bleibt kostenlos. Pro kostet 3,99 € pro Monat und wird nach der Zahlung von den Admins freigeschaltet. Es wird nichts automatisch abgebucht.</p></div>
         </details>
       </div>
 
@@ -2824,8 +2858,8 @@ try{parent.postMessage({sf:"sp-ready"},"*")}catch(e){}
       <p>Streamify stellt Werkzeuge für Twitch-Streams bereit, zum Beispiel Chatbot, Overlays, Glücksrad, Bingo, Gewinnspiele und Live-Spielstände. Der Funktionsumfang kann sich ändern, einzelne Werkzeuge können entfallen oder neu hinzukommen.</p>
       <p>Der Chatbot läuft im Browser und nur, solange die Seite geöffnet ist. Eine dauerhafte Erreichbarkeit wird nicht geschuldet.</p>
 
-      <h2>3. Kosten und Startphase</h2>
-      <p>Die Nutzung ist derzeit kostenlos. Premium-Funktionen werden in der Startphase ohne Berechnung freigeschaltet. Über eine spätere Bezahlung wird vorher informiert. Es entsteht keine Zahlungspflicht, solange du kein kostenpflichtiges Angebot ausdrücklich buchst.</p>
+      <h2>3. Kosten und Pläne</h2>
+      <p>Der Free-Plan ist kostenlos. Der Pro-Plan kostet 3,99 € pro Monat und wird nach Zahlung manuell von den Admins freigeschaltet. Pro Lifetime wird nur an ausgewählte Personen vergeben. Es entsteht keine Zahlungspflicht, solange du Pro nicht ausdrücklich bezahlst.</p>
 
       <h2>4. Twitch, Spotify und weitere Dienste</h2>
       <p>Für Anmeldung, Chat, Titelanzeige und Spielstände werden Dienste Dritter genutzt. Für diese gelten zusätzlich deren Bedingungen. Streamify kann deren Verfügbarkeit, Änderungen oder Sperren nicht beeinflussen.</p>
