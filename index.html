@@ -6307,5 +6307,80 @@ logo.addEventListener('mousemove',e=>{const r=brand.getBoundingClientRect();cons
 logo.addEventListener('mouseleave',()=>{img.style.setProperty('--rx','0deg');img.style.setProperty('--ry','0deg')});
 logo.addEventListener('click',()=>{brand.classList.remove('pop');void brand.offsetWidth;brand.classList.add('pop')});})();
 </script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>details:has(>#sf-licbox){display:none!important}#sb-adm .cmd{align-items:center}</style>
+<script>
+(function(){
+var SB_URL="https://rirsnvzqdpcegtancizo.supabase.co",SB_KEY="sb_publishable_aPMRMImx9UTOpMVtCWSg3g_7UCaO8wv";
+var sb=null;try{sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{flowType:"pkce",persistSession:true,detectSessionInUrl:true}})}catch(e){}
+if(!sb){console.warn("Supabase nicht geladen");return}
+var last="",busy=false;
+var lc=function(s){return String(s||"").toLowerCase()};
+async function sess(){try{var r=await sb.auth.getSession();return r&&r.data&&r.data.session}catch(e){return null}}
+function sbLogin(s){var m=(s&&s.user&&s.user.user_metadata)||{};return lc(m.preferred_username||m.name)}
+function connect(){sb.auth.signInWithOAuth({provider:"twitch",options:{redirectTo:location.origin+location.pathname}})}
+function applyRow(l,row){
+ var r=reg();r[l]=r[l]||{};
+ if(isOwner(l))return;
+ if(row){
+  r[l].plan="pro";r[l].srv=1;
+  if(row.plan==="lifetime"){r[l].lifetime=true;r[l].kind="life";r[l].until=0}
+  else{r[l].lifetime=false;r[l].kind="month";r[l].until=Date.now()+35*864e5}
+ }else if(r[l].srv){r[l].plan="free";r[l].lifetime=false;delete r[l].kind;delete r[l].until;delete r[l].srv}
+ saveReg(r);
+ try{if(window.sfSyncPlan)window.sfSyncPlan()}catch(e){}
+ try{applyPlan()}catch(e){}
+}
+async function sync(){
+ if(busy)return;busy=true;
+ try{
+  var l=me.login;if(!l)return;
+  var s=await sess();
+  if(!s){
+   var tried=false;try{tried=sessionStorage.getItem("sf_sbtry")==="1"}catch(e){}
+   if(!tried){try{sessionStorage.setItem("sf_sbtry","1")}catch(e){}connect()}
+   else toast("Plan-Abgleich: Bitte erneut mit Twitch anmelden.");
+   return;
+  }
+  if(sbLogin(s)!==l){await sb.auth.signOut();toast("Der Plan-Abgleich lief über ein anderes Twitch-Konto. Bitte neu anmelden.");return}
+  var q=await sb.from("plans").select("plan").eq("twitch_login",l).maybeSingle();
+  if(q.error){toast("Plan konnte nicht geladen werden.");return}
+  applyRow(l,q.data);
+  if(isAdmin())drawSbAdmin();
+ }finally{busy=false}
+}
+async function drawSbAdmin(){
+ var body=document.getElementById("adminbody");if(!body)return;
+ var c=document.getElementById("sb-adm");
+ if(!c){c=document.createElement("div");c.id="sb-adm";c.className="card";c.style.marginTop="16px";
+  c.innerHTML='<h3>Pro vergeben (Datenbank)</h3><p class="mut" style="margin-top:0">Der Nutzer bekommt Pro beim nächsten Login. Gilt auf allen Geräten.</p><div class="row" style="gap:8px;flex-wrap:wrap"><input id="sb-n" placeholder="Twitch-Name oder Link" style="flex:2;min-width:160px"><select id="sb-p" style="flex:1;min-width:120px"><option value="lifetime">Pro Lifetime</option><option value="pro">Pro (Monat)</option></select><button class="btn" id="sb-add" type="button">Vergeben</button></div><div id="sb-list" style="margin-top:12px"></div>';
+  body.insertBefore(c,body.children[1]||null);
+  c.querySelector("#sb-add").onclick=async function(){
+   var n=parseLogin(c.querySelector("#sb-n").value);if(!n)return toast("Bitte einen Twitch-Namen eintragen.");
+   var p=c.querySelector("#sb-p").value;
+   var r=await sb.from("plans").upsert({twitch_login:n,plan:p});
+   if(r.error)return toast("Fehler: "+r.error.message);
+   c.querySelector("#sb-n").value="";toast("✔ "+n+" hat jetzt "+(p==="lifetime"?"Pro Lifetime":"Pro"));
+   try{alog("💎 "+p+" für "+n)}catch(e){}
+   drawSbAdmin();
+  };
+ }
+ var r=await sb.from("plans").select("twitch_login,plan").order("created_at",{ascending:false});
+ var box=c.querySelector("#sb-list");
+ if(r.error){box.textContent="Keine Berechtigung oder Fehler: "+r.error.message;return}
+ box.innerHTML=(r.data||[]).map(function(x){return '<div class="cmd"><div><b>'+esc(x.twitch_login)+'</b> <span class="mut">'+(x.plan==="lifetime"?"Pro Lifetime":"Pro")+'</span></div><button class="btn ghost" data-d="'+esc(x.twitch_login)+'" style="padding:6px 10px;font-size:13px">Entfernen</button></div>'}).join("")||'<p class="mut">Noch niemand eingetragen.</p>';
+ box.querySelectorAll("[data-d]").forEach(function(b){b.onclick=async function(){
+  var e=await sb.from("plans").delete().eq("twitch_login",b.dataset.d);
+  if(e.error)return toast("Fehler: "+e.error.message);
+  toast("Entfernt: "+b.dataset.d);drawSbAdmin()}});
+}
+setInterval(function(){
+ var l=(typeof me!=="undefined"&&me&&me.login)||"";
+ if(l!==last){last=l;if(l)sync()}
+},700);
+window.sfdbSync=sync;
+})();
+</script>
 </body>
 </html>
