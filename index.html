@@ -583,7 +583,7 @@ html::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .lvbar{position:relative;height:5px;border-radius:99px;background:rgba(255,255,255,.1);margin-top:7px;overflow:hidden}
 .lvbar i{display:block;height:100%;border-radius:99px;background:var(--fa);box-shadow:0 0 10px var(--fa);transition:width .9s linear}
 .lvnx{position:relative;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;gap:7px}
-.lvnx .cap{font-size:9px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:#737c88;margin-bottom:1px}
+.lvnx{max-height:210px;overflow-y:auto}.lvnx .cap{font-size:9px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:#737c88;margin-bottom:1px}
 .lvnx .row{display:flex;align-items:center;gap:7px;font-size:11.5px;color:#b3bbc5;line-height:1.3;min-width:0}
 .lvnx .row b{color:#f1f4f7;font-weight:600;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .lvnx .dt{margin-left:auto;font-variant-numeric:tabular-nums;color:#8b939e;font-size:10.5px;white-space:nowrap;flex:none}
@@ -3760,13 +3760,13 @@ function fcLive(){const el=$("#fclive");if(!el)return;const n=Date.now();
  const th=e=>FCTH.find(x=>x[0]===e[4]);
  const acc=e=>{const t=th(e);return t?t[4]:"#2fa8ff"};
  const tn=e=>{const t=th(e);return t?t[1]:e[4]};
- const art=e=>{try{const m=FCIMG[e[0]];return m?(m.sb||""):""}catch(x){return ""}};
+ const art=e=>{try{const m=FCIMG[e[4]]||FCIMG[e[0]];return m?(m.sb||""):""}catch(x){return ""}};
  const dfmt=e=>{const d=new Date(Date.parse(e[2]));return d.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})+" · "+d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})};
  let live=null;const up=[];
  for(const e of FCEV){const a=Date.parse(e[2]),b=Date.parse(e[3]);if(a<=n&&n<b){if(!live||a>Date.parse(live[2]))live=e}else if(a>n)up.push(e)}
  up.sort((x,y)=>Date.parse(x[2])-Date.parse(y[2]));
- const rows=up.slice(0,2).map(e=>`<div class="row"><span class="cc" style="background:${acc(e)};color:${acc(e)}"></span><b>${esc(e[1])}</b><span class="dt">${dfmt(e)}</span></div>`).join("");
- const nx=`<div class="lvnx"><div class="cap">Danach</div>${rows||`<div class="row">Kein weiteres Event</div>`}</div>`;
+ const rows=up.map(e=>`<div class="row"><span class="cc" style="background:${acc(e)};color:${acc(e)}"></span><b>${esc(e[1])}</b>${e[5]?"":`<span class="dt" style="margin-left:6px;opacity:.6">erwartet</span>`}<span class="dt">${dfmt(e)}</span></div>`).join("");
+ const nx=`<div class="lvnx"><div class="cap">Danach · alle Events</div>${rows||`<div class="row">Kein weiteres Event</div>`}</div>`;
  if(!live){el.className="lvbox off";el.style.setProperty("--fa","#7b838d");
   el.innerHTML=`<div class="lvhd"><span class="dot"></span>FC 27<span class="lvtag">PAUSE</span></div><div class="lvart"><div class="sh"></div><div class="nm">Gerade läuft kein Event</div></div>${nx}`;return}
  const a=Date.parse(live[2]),b=Date.parse(live[3]),pc=Math.max(1.5,Math.min(100,(n-a)/(b-a)*100)),lft=b-n;
