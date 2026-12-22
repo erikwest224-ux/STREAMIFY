@@ -1111,6 +1111,89 @@ window.sfCamEnh=function(h,kind,preview){
  }catch(e){}
  return h};
 </script>
+<script type="text/plain" id="sf-camsp-rt">(function(){
+var C=window.SFSP;if(!C||window.__sfsp)return;window.__sfsp=1;
+var demo=!C.hasTok;if(demo&&location.href!=="about:srcdoc")return;
+var K=C.kind,AC=C.ac||"#1db954";
+var SEL={bar:[".bar",".bar"],wave:["#bl,#br","#bl,#br"],frost:["#bar","#bar"],kc:["#plate","#plate"]}[K]||["#bar","#bar"];
+var stage=document.getElementById("stage")||document.body;
+if(getComputedStyle(stage).position==="static")stage.style.position="relative";
+var st=document.createElement("style");
+st.textContent='#sfsp{position:absolute;display:flex;align-items:center;box-sizing:border-box;overflow:hidden;opacity:0;translate:0 130%;transition:translate .75s cubic-bezier(.2,.9,.25,1.12),opacity .45s;pointer-events:none;z-index:60;font-family:"Plus Jakarta Sans",system-ui,sans-serif}'+
+'#sfsp.on{opacity:1;translate:0 0}#sfsp .cv{flex:none;object-fit:cover;background:#222}#sfsp .tx{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}'+
+'#sfsp .tx b,#sfsp .tx span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sfsp .tx b{font-weight:800;line-height:1.15}#sfsp .tx span{font-weight:600;opacity:.8;line-height:1.2}'+
+'#sfsp .eq{flex:none;display:flex;align-items:flex-end;gap:3px}#sfsp .eq i{width:4px;border-radius:2px;background:currentColor;animation:sfspeq 1s ease-in-out infinite}#sfsp .eq i:nth-child(2){animation-delay:-.3s}#sfsp .eq i:nth-child(3){animation-delay:-.6s}#sfsp .eq i:nth-child(4){animation-delay:-.15s}'+
+'@keyframes sfspeq{0%,100%{height:25%}50%{height:100%}}#sfsp .pg{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(127,127,127,.28)}#sfsp .pg i{display:block;height:100%;width:0;background:'+AC+'}'+
+'#sfsp .lg{flex:none}.sfsp-off{opacity:0!important;translate:0 130%!important;transition:translate .65s cubic-bezier(.6,0,.8,.4),opacity .45s!important}';
+document.head.appendChild(st);
+var el=document.createElement("div");el.id="sfsp";
+el.innerHTML='<img class="cv" alt=""><div class="tx"><b></b><span></span></div><div class="eq"><i></i><i></i><i></i><i></i></div><svg class="lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="'+AC+'"/><path d="M5.6 9.1c4.2-1.2 9.2-.9 12.9 1.3M6.3 12.5c3.6-1 7.5-.7 10.6 1.1M7 15.7c3-.8 6-.5 8.6.9" fill="none" stroke="#0b0b0b" stroke-width="1.7" stroke-linecap="round"/></svg><div class="pg"><i></i></div>';
+stage.appendChild(el);
+var cv=el.querySelector(".cv"),tb=el.querySelector(".tx b"),ts=el.querySelector(".tx span"),pg=el.querySelector(".pg i"),eq=el.querySelector(".eq"),lg=el.querySelector(".lg");
+function pc(c){var m=/rgba?\(([^)]+)\)/.exec(c||"");if(!m)return null;var p=m[1].split(/[ ,\/]+/).map(parseFloat);return{r:p[0],g:p[1],b:p[2],a:p.length>3&&!isNaN(p[3])?p[3]:1}}
+function lum(c){var f=function(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(c.r)+.7152*f(c.g)+.0722*f(c.b)}
+function vis(e){var r=e.getBoundingClientRect();return r.width>2&&r.height>2}
+function els(s){return[].slice.call(document.querySelectorAll(s)).filter(vis)}
+function place(){
+var list=els(SEL[0]);if(!list.length)return false;
+var u={l:1e9,t:1e9,r:-1e9,b:-1e9};list.forEach(function(e){var r=e.getBoundingClientRect();u.l=Math.min(u.l,r.left);u.t=Math.min(u.t,r.top);u.r=Math.max(u.r,r.right);u.b=Math.max(u.b,r.bottom)});
+var sr=stage.getBoundingClientRect(),k=sr.width/(stage.offsetWidth||sr.width||1)||1;
+var L=(u.l-sr.left)/k,T=(u.t-sr.top)/k,W=(u.r-u.l)/k,H=(u.b-u.t)/k,cs=getComputedStyle(list[0]);
+if(K==="kc"){var ac=(getComputedStyle(document.documentElement).getPropertyValue("--ac")||getComputedStyle(stage).getPropertyValue("--ac")||AC).trim()||AC;
+var nw=Math.max(W,Math.min(560,H*8));L=L+W/2-nw/2;W=nw;
+var cut=Math.round(H*.28);
+el.style.cssText+=";background:linear-gradient(180deg,#14141c,#07070b);color:#fff;box-shadow:inset 0 0 0 2px "+ac+";filter:drop-shadow(0 0 10px "+ac+");border-radius:0;clip-path:polygon("+cut+"px 0,calc(100% - "+cut+"px) 0,100% "+cut+"px,100% calc(100% - "+cut+"px),calc(100% - "+cut+"px) 100%,"+cut+"px 100%,0 calc(100% - "+cut+"px),0 "+cut+"px)";
+}else{
+["backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","borderRadius","boxShadow","borderTopWidth","borderTopStyle","borderTopColor","borderBottomWidth","borderBottomStyle","borderBottomColor","borderLeftWidth","borderLeftStyle","borderLeftColor","borderRightWidth","borderRightStyle","borderRightColor"].forEach(function(p){el.style[p]=cs[p]});
+var bg=pc(cs.backgroundColor);if(!bg||bg.a<.3)bg=pc(cs.backgroundImage);if(!bg){bg={r:14,g:14,b:20};el.style.backgroundColor="#0e0e14"}
+el.style.color=lum(bg)>.4?"#111":"#fff";el.style.clipPath="none";el.style.filter="none"}
+var pad=Math.max(8,Math.round(H*.14)),cz=Math.max(24,H-pad*2),fs=Math.max(13,Math.min(34,Math.round(H*.34)));
+el.style.left=L+"px";el.style.top=T+"px";el.style.width=W+"px";el.style.height=H+"px";el.style.padding="0 "+(pad+4)+"px 0 "+pad+"px";el.style.gap=Math.round(pad*1.1)+"px";
+cv.style.width=cv.style.height=cz+"px";cv.style.borderRadius=Math.round(cz*.14)+"px";
+tb.style.fontSize=fs+"px";ts.style.fontSize=Math.round(fs*.72)+"px";eq.style.height=Math.round(fs*.9)+"px";lg.style.width=lg.style.height=Math.round(fs*1.05)+"px";
+return true}
+var cur=null,tok={at:C.at,rt:C.rt,exp:C.exp},on=false,lastId="";
+var DEMO={id:"d",t:"Beispiel-Song",a:"Dein Künstler",img:"",d:204000,p:61000,play:true,at:Date.now()};
+async function refresh(){var b=new URLSearchParams({grant_type:"refresh_token",refresh_token:tok.rt,client_id:C.cid});
+var r=await fetch("https://accounts.spotify.com/api/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:b});var j=await r.json();if(!r.ok)throw 0;
+tok.at=j.access_token;tok.exp=Date.now()+(j.expires_in||3600)*1e3;if(j.refresh_token)tok.rt=j.refresh_token}
+async function api(){if(tok.exp&&Date.now()>tok.exp-3e4&&tok.rt)await refresh();
+var u="https://api.spotify.com/v1/me/player/currently-playing?additional_types=track,episode";
+var r=await fetch(u,{headers:{Authorization:"Bearer "+tok.at}});if(r.status===401&&tok.rt){await refresh();r=await fetch(u,{headers:{Authorization:"Bearer "+tok.at}})}
+if(r.status===204||!r.ok)return null;return r.json()}
+async function poll(){if(demo){DEMO.p=61000;DEMO.at=Date.now();cur=DEMO;return}
+try{var j=await api();if(!j||!j.item){cur=null;return}var it=j.item,ep=it.type==="episode";
+var im=ep?((it.images&&it.images[0])||(it.show&&it.show.images&&it.show.images[0])):(it.album&&it.album.images&&(it.album.images[1]||it.album.images[0]));
+cur={id:it.id||it.name,t:it.name,a:ep?(it.show&&it.show.name)||"":(it.artists||[]).map(function(x){return x.name}).join(", "),img:im?im.url:"",d:it.duration_ms||0,p:j.progress_ms||0,play:!!j.is_playing,at:Date.now()}}catch(e){}}
+function paint(){if(!cur)return;if(cur.id!==lastId){lastId=cur.id;tb.textContent=cur.t;ts.textContent=cur.a;if(cur.img){cv.src=cur.img;cv.style.visibility=""}else{cv.removeAttribute("src");cv.style.visibility="hidden"}}
+var p=cur.d?Math.min(1,(cur.p+(cur.play?Date.now()-cur.at:0))/cur.d):0;pg.style.width=(p*100)+"%";eq.style.opacity=cur.play?1:.3}
+setInterval(paint,500);
+function show(){if(!place())return false;paint();els(SEL[1]).concat([].slice.call(document.querySelectorAll(SEL[1]))).forEach(function(e){e.classList.add("sfsp-off")});
+setTimeout(function(){el.classList.add("on")},260);on=true;return true}
+function hide(){el.classList.remove("on");setTimeout(function(){[].slice.call(document.querySelectorAll(".sfsp-off")).forEach(function(e){e.classList.remove("sfsp-off")})},350);on=false}
+function loop(first){setTimeout(async function(){await poll();
+if(cur&&cur.play&&show()){setTimeout(function(){hide();loop()},Math.max(3,C.hold)*1e3)}else loop()},(first&&demo?4:Math.max(3,C.show))*1e3)}
+poll();loop(true);
+})();</script>
+<script id="sf-camsp">
+window.SP_APP_CID=window.SP_APP_CID||"";
+(function(){
+var o=window.sfCamEnh;
+window.sfCamSpotCfg=function(){var c={};try{c=JSON.parse(localStorage.getItem("sf_camsp")||"null")||{}}catch(e){}
+return{on:c.on!==false,show:Math.min(120,Math.max(3,+c.show||12)),hold:Math.min(120,Math.max(3,+c.hold||8))}};
+window.sfCamSpot=function(h,kind){
+try{var c=window.sfCamSpotCfg();if(!c.on||h.indexOf("sf-camsp-cfg")>-1)return h;
+var tk=null;try{tk=JSON.parse(localStorage.getItem("sf_sptoken")||"null")}catch(e){}
+var ac="#1db954";try{var s=JSON.parse(localStorage.getItem("sf_spcfg")||"null");if(s&&/^#[0-9a-f]{6}$/i.test(s.ac))ac=s.ac}catch(e){}
+var cid="";try{cid=localStorage.getItem("sf_spcid")||""}catch(e){}if(!cid)cid=window.SP_APP_CID||"";
+var d={kind:kind,hasTok:!!(tk&&tk.at),at:tk&&tk.at||"",rt:tk&&tk.rt||"",exp:tk&&tk.exp||0,cid:cid,ac:ac,show:c.show,hold:c.hold};
+var rt=document.getElementById("sf-camsp-rt").textContent;
+var inj='<script id="sf-camsp-cfg">window.SFSP='+JSON.stringify(d).replace(/</g,"\\u003c")+';<\/script><script>'+rt+'<\/script>';
+return h.replace(/<\/body>(?![\s\S]*<\/body>)/,function(){return inj+"</body>"})}catch(e){return h}};
+window.sfCamEnh=function(h,kind,preview){return window.sfCamSpot(o(h,kind,preview),kind)};
+})();
+</script>
+
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style id="sf-redesign">
 /* ===== Streamify Redesign: modern, clean, lebendig, Rot bleibt ===== */
 :root{
@@ -1652,6 +1735,18 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 </style>
   <div id="camgal">
     <p class="mut" style="margin:0 0 14px">Alle Cam-Overlays auf einen Blick – die Vorschauen laufen live. Klicke eins an, um die URL für OBS zu kopieren oder es anzupassen.</p>
+    <div class="card" id="camsp-set" style="margin:0 0 16px">
+      <h3 style="margin:0 0 8px">🎵 Spotify im Cam-Overlay</h3>
+      <p class="mut" style="margin:0 0 12px">Alle Cam-Overlays wechseln automatisch zwischen ihrer Leiste (Socials, Follower …) und einem Spotify-Balken mit Cover, Titel und Fortschritt – exakt an derselben Stelle und im gleichen Design. Läuft gerade nichts, bleibt die normale Leiste stehen.</p>
+      <div class="row" style="gap:16px;align-items:center;flex-wrap:wrap">
+        <label style="margin:0;display:flex;gap:8px;align-items:center"><input type="checkbox" id="camsp-on"> Spotify-Balken aktivieren</label>
+        <label style="margin:0;display:flex;gap:8px;align-items:center">Leiste zeigen <input type="number" id="camsp-show" min="3" max="120" style="width:72px"> s</label>
+        <label style="margin:0;display:flex;gap:8px;align-items:center">Spotify zeigen <input type="number" id="camsp-hold" min="3" max="120" style="width:72px"> s</label>
+        <span class="mut" id="camsp-st"></span>
+        <button class="btn" id="camsp-login" style="display:none">Mit Spotify anmelden</button>
+      </div>
+      <p class="mut" style="margin:10px 0 0;font-size:12px">Ohne Anmeldung siehst du in der Vorschau einen Beispiel-Song; im OBS-Link erscheint der Spotify-Balken erst nach der Anmeldung. Nach Änderungen die OBS-URL neu kopieren.</p>
+    </div>
     <div class="cg-grid" id="camgrid2"></div>
     <div id="camrestore" style="display:none;margin-top:18px"><p class="mut" style="margin:0 0 8px">Entfernte Cam-Overlays:</p><div class="fl"></div></div>
   </div>
@@ -1753,6 +1848,19 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   </div></div>
 </section>
 
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+function st(){var c=window.sfCamSpotCfg(),tk=null;try{tk=JSON.parse(localStorage.getItem("sf_sptoken")||"null")}catch(e){}
+if(!$("camsp-on"))return;$("camsp-on").checked=c.on;$("camsp-show").value=c.show;$("camsp-hold").value=c.hold;
+var ok=!!(tk&&tk.at);$("camsp-st").textContent=ok?"✔ Spotify verbunden"+(tk.who?" als "+tk.who:""):"Spotify nicht verbunden";$("camsp-login").style.display=ok?"none":""}
+function sv(){try{localStorage.setItem("sf_camsp",JSON.stringify({on:$("camsp-on").checked,show:+$("camsp-show").value||12,hold:+$("camsp-hold").value||8}))}catch(e){}
+clearTimeout(sv.t);sv.t=setTimeout(function(){window.camGalRefresh&&camGalRefresh()},400)}
+document.addEventListener("change",function(e){if(e.target&&/^camsp-(on|show|hold)$/.test(e.target.id))sv()});
+document.addEventListener("click",function(e){if(e.target&&e.target.id==="camsp-login"){if(window.sfSpConnect)window.sfSpConnect();else location.hash="#spotify"}});
+addEventListener("hashchange",st);st();
+})();
+</script>
 <style>
 /* ===== Spotify-Overlay: aufgeräumtes Layout ===== */
 #spotify .spwrap{display:grid;grid-template-columns:minmax(290px,352px) minmax(0,1fr);gap:16px;align-items:start}
@@ -1822,11 +1930,11 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       </div>
 
       <div class="card spcard">
-        <h3>Spotify-Konto</h3>
+        <h3>Spotify-Konto</h3><style>.sfcid-off .spcidrow{display:none!important}</style><script>if(window.SP_APP_CID)document.getElementById("spotify").classList.add("sfcid-off")</script>
         <div id="spacct" class="spacct"><span class="dot"></span><span id="spstat">Nicht verbunden</span></div>
-        <label for="spcid">Client-ID</label>
-        <input id="spcid" placeholder="32 Zeichen aus dem Spotify Developer Dashboard" autocomplete="off" spellcheck="false">
-        <div class="row spaccrow"><button class="btn" id="sp">Verbinden</button><button class="btn ghost" id="spout">Trennen</button></div>
+        <label for="spcid" class="spcidrow">Client-ID (nur nötig, wenn keine App-ID hinterlegt ist)</label>
+        <input id="spcid" class="spcidrow" placeholder="32 Zeichen aus dem Spotify Developer Dashboard" autocomplete="off" spellcheck="false">
+        <div class="row spaccrow"><button class="btn" id="sp" style="display:inline-flex;align-items:center;gap:8px;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1db954"/><path d="M5.6 9.1c4.2-1.2 9.2-.9 12.9 1.3M6.3 12.5c3.6-1 7.5-.7 10.6 1.1M7 15.7c3-.8 6-.5 8.6.9" fill="none" stroke="#000" stroke-width="1.7" stroke-linecap="round"/></svg>Mit Spotify anmelden</button><button class="btn ghost" id="spout">Trennen</button></div>
         <p class="mut spnote" id="spredir"></p>
       </div>
 
@@ -3834,7 +3942,7 @@ spFontApply();
 const spFF=()=>SP.font==="c"?'"SFCustom",sans-serif':FONTS[SP.font][1];
 /* ---------- Spotify (PKCE OAuth) ---------- */
 const SP_SCOPES="user-read-currently-playing user-read-playback-state user-read-email";
-const spCID=()=>($("#spcid")&&$("#spcid").value.trim())||localStorage.getItem("sf_spcid")||"";
+const spCID=()=>($("#spcid")&&$("#spcid").value.trim())||localStorage.getItem("sf_spcid")||window.SP_APP_CID||"";
 const spRedirURI=()=>location.href.split("#")[0].split("?")[0];
 const b64u=b=>btoa(String.fromCharCode.apply(null,new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 function sha256(msg){
@@ -3863,21 +3971,23 @@ function spAcct(){
 const el=$("#spacct");if(!el)return;const cid=spCID(),rd=$("#spredir");
 if(rd)rd.innerHTML=location.protocol==="file:"?"⚠️ Spotify braucht eine <b style='color:#fff'>https</b>-Adresse als Redirect-URI. Öffne diese Datei über einen Host (oder localhost) und verbinde dich dort.":"Redirect-URI, die du im Spotify-Dashboard eintragen musst: <b style='color:#fff'>"+esc(spRedirURI())+"</b>";
 if(spTok&&spTok.at){spStat("Verbunden ✔"+(spTok.who?" als "+spTok.who:"")+(spLiveErr?" · "+spLiveErr:""),!!spLiveErr)}
-else spStat(cid?"Client-ID gespeichert – noch nicht verbunden":"Nicht verbunden – trage deine Client-ID ein")}
+else spStat(cid?"Nicht verbunden – klicke auf „Mit Spotify anmelden“":"Nicht verbunden – Client-ID eintragen und anmelden")}
 async function spConnect(){
 const id=spCID();
-if(!/^[0-9a-f]{32}$/i.test(id))return toast("Bitte eine gültige Spotify Client-ID (32 Hex-Zeichen) eintragen.");
-try{localStorage.setItem("sf_spcid",id)}catch(e){}
+if(!/^[0-9a-f]{32}$/i.test(id))return toast("Spotify-Anmeldung ist noch nicht eingerichtet: Bitte einmalig die Client-ID deiner Spotify-App eintragen (oder SP_APP_CID im Code setzen).");
+try{localStorage.setItem("sf_spcid",id);localStorage.setItem("sf_spret",location.hash||"#spotify")}catch(e){}
 const ver=spRnd(48);try{localStorage.setItem("sf_spver",ver)}catch(e){}
 const ch=b64u(sha256(ver).match(/../g).map(x=>parseInt(x,16)));
 const u="https://accounts.spotify.com/authorize?"+new URLSearchParams({client_id:id,response_type:"code",redirect_uri:spRedirURI(),scope:SP_SCOPES,code_challenge_method:"S256",code_challenge:ch,state:spRnd(8)});
 location.href=u}
+window.sfSpConnect=spConnect;
 async function spTokReq(params){
 const r=await fetch("https://accounts.spotify.com/api/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams(params)});
 const j=await r.json();if(!r.ok)throw new Error(j.error_description||j.error||"Token-Fehler");return j}
 async function spHandleCode(){
 const q=new URLSearchParams(location.search);if(!q.get("code"))return false;
 const code=q.get("code");try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
+try{const rh=localStorage.getItem("sf_spret");if(rh){localStorage.removeItem("sf_spret");history.replaceState(null,"",location.pathname+rh);dispatchEvent(new HashChangeEvent("hashchange"))}}catch(e){}
 try{const j=await spTokReq({grant_type:"authorization_code",code,redirect_uri:spRedirURI(),client_id:spCID(),code_verifier:localStorage.getItem("sf_spver")||""});
 spTok={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000};spSaveTok();
 const p=await spAPI("/me");if(p&&p.display_name)spTok.who=p.display_name;spSaveTok();
